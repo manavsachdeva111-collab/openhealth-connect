@@ -1,1 +1,219 @@
-index.html
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#087e8b">
+<title>OpenHealth Connect</title>
+<style>
+:root{--primary:#087e8b;--dark:#12343b;--bg:#f3f8f8;--white:#fff;--muted:#71858a;--border:#e1ebeb}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--dark)}
+header{background:white;padding:17px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
+.logo{font-weight:800;font-size:21px;color:var(--primary)}
+.logo span{color:var(--dark)}
+button{cursor:pointer;border:0;border-radius:10px;padding:12px 16px;font-weight:600;font-size:14px}
+.primary{background:var(--primary);color:white}
+.secondary{background:#e5f3f3;color:var(--primary)}
+main{max-width:1000px;margin:auto;padding:22px 17px 100px}
+.page{display:none}.page.active{display:block}
+h1{font-size:27px;margin:8px 0}
+h2{font-size:19px;margin:24px 0 13px}
+p{color:var(--muted);line-height:1.6}
+.card{background:white;padding:18px;border:1px solid var(--border);border-radius:16px;margin:13px 0}
+.hero{background:linear-gradient(130deg,#087e8b,#164b61);color:white;padding:25px;border-radius:18px}
+.hero p{color:#e2f6f6}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat{background:white;padding:16px;border:1px solid var(--border);border-radius:14px}
+.stat strong{display:block;font-size:23px;color:var(--primary);margin-top:8px}
+input,select,textarea{width:100%;padding:13px;border:1px solid var(--border);border-radius:10px;margin:7px 0 14px;font-size:15px;background:white;color:var(--dark)}
+label{font-size:13px;font-weight:600}
+.doctor{display:flex;align-items:center;gap:13px}
+.avatar{height:48px;width:48px;background:#e4f4f4;border-radius:50%;display:grid;place-items:center;font-size:23px}
+.doctor-info{flex:1}
+.doctor-info strong{display:block}
+small{color:var(--muted)}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:10px 3px calc(10px + env(safe-area-inset-bottom));z-index:10}
+nav button{background:none;color:var(--muted);padding:7px 5px;font-size:11px}
+nav button.active{color:var(--primary)}
+nav span{display:block;font-size:20px;margin-bottom:3px}
+.item{padding:13px 0;border-bottom:1px solid var(--border)}
+.item:last-child{border:0}
+.notice{background:#fff8e5;padding:12px;border-radius:10px;color:#805b16;font-size:12px;line-height:1.5}
+.empty{text-align:center;padding:25px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">✚ <span>OpenHealth</span></div>
+<button class="secondary" onclick="showPage('profile')">My Profile</button>
+</header>
+
+<main>
+<section id="home" class="page active">
+<div class="hero">
+<small style="color:#d8f3f3">YOUR HEALTH, CONNECTED</small>
+<h1 style="color:white">Healthcare made simpler.</h1>
+<p>Discover healthcare services and manage your health journey in one place.</p>
+<button style="background:white;color:#087e8b" onclick="showPage('doctors')">Find a doctor →</button>
+</div>
+<h2>Your dashboard</h2>
+<div class="stats">
+<div class="stat">Appointments<strong id="appointmentCount">0</strong></div>
+<div class="stat">Health records<strong id="recordCount">0</strong></div>
+</div>
+<h2>Quick access</h2>
+<div class="card">
+<div class="item" onclick="showPage('doctors')">🩺 Find doctors →</div>
+<div class="item" onclick="showPage('appointments')">📅 My appointments →</div>
+<div class="item" onclick="showPage('records')">📋 Health records →</div>
+<div class="item" onclick="showPage('profile')">👤 My profile →</div>
+</div>
+<div class="notice">Demo application: No real doctors, medical records or appointments are connected. Do not enter sensitive medical information.</div>
+</section>
+
+<section id="doctors" class="page">
+<h1>Find a doctor</h1>
+<p>Search the demo doctor directory.</p>
+<input id="doctorSearch" placeholder="Search doctor or speciality..." oninput="renderDoctors()">
+<div id="doctorList"></div>
+</section>
+
+<section id="appointments" class="page">
+<h1>Appointments</h1>
+<p>Manage your demo bookings.</p>
+<div id="appointmentList"></div>
+</section>
+
+<section id="records" class="page">
+<h1>Health records</h1>
+<p>Keep track of demo health documents.</p>
+<div class="card">
+<label>Record title</label>
+<input id="recordTitle" placeholder="Example: Blood test">
+<label>Record date</label>
+<input id="recordDate" type="date">
+<button class="primary" onclick="addRecord()">Add record</button>
+</div>
+<div id="recordList"></div>
+</section>
+
+<section id="profile" class="page">
+<h1>My profile</h1>
+<div class="card">
+<label>Full name</label>
+<input id="profileName" placeholder="Your name">
+<label>Email</label>
+<input id="profileEmail" type="email" placeholder="Your email">
+<label>Phone number</label>
+<input id="profilePhone" type="tel" placeholder="Your phone number">
+<button class="primary" onclick="saveProfile()">Save profile</button>
+</div>
+<div id="profileMessage"></div>
+</section>
+</main>
+
+<nav>
+<button class="active" onclick="showPage('home',this)"><span>⌂</span>Home</button>
+<button onclick="showPage('doctors',this)"><span>⚕</span>Doctors</button>
+<button onclick="showPage('appointments',this)"><span>▦</span>Bookings</button>
+<button onclick="showPage('records',this)"><span>▤</span>Records</button>
+<button onclick="showPage('profile',this)"><span>◉</span>Profile</button>
+</nav>
+
+<script>
+const doctors=[
+{id:1,name:"Dr. Aditi Sharma",speciality:"General Physician",experience:"8 years",fee:500,emoji:"👩‍⚕️"},
+{id:2,name:"Dr. Rahul Verma",speciality:"Cardiologist",experience:"12 years",fee:800,emoji:"👨‍⚕️"},
+{id:3,name:"Dr. Neha Gupta",speciality:"Dermatologist",experience:"6 years",fee:600,emoji:"👩‍⚕️"},
+{id:4,name:"Dr. Arjun Mehta",speciality:"Orthopedic",experience:"10 years",fee:700,emoji:"👨‍⚕️"},
+{id:5,name:"Dr. Priya Singh",speciality:"Pediatrician",experience:"9 years",fee:550,emoji:"👩‍⚕️"}
+];
+const get=(key)=>JSON.parse(localStorage.getItem(key)||"[]");
+const save=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+
+function showPage(id,btn){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+if(btn)btn.classList.add('active');
+refresh();
+window.scrollTo(0,0);
+}
+
+function renderDoctors(){
+const q=(document.getElementById('doctorSearch').value||"").toLowerCase();
+const filtered=doctors.filter(d=>(d.name+" "+d.speciality).toLowerCase().includes(q));
+document.getElementById('doctorList').innerHTML=filtered.length?filtered.map(d=>`
+<div class="card doctor">
+<div class="avatar">${d.emoji}</div>
+<div class="doctor-info"><strong>${d.name}</strong><small>${d.speciality} · ${d.experience}</small><br><small>Consultation fee: ₹${d.fee}</small></div>
+<button class="primary" onclick="book(${d.id})">Book</button>
+</div>`).join(''):'<div class="empty">No doctors found.</div>';
+}
+
+function book(id){
+const d=doctors.find(x=>x.id===id);
+const date=prompt("Enter appointment date (YYYY-MM-DD):");
+if(!date)return;
+if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert("Enter date in YYYY-MM-DD format.");return;}
+const time=prompt("Enter preferred time:");
+if(!time)return;
+const list=get('ohc_appointments');
+list.push({id:Date.now(),doctor:d.name,speciality:d.speciality,date,time,status:"Demo booking"});
+save('ohc_appointments',list);
+alert("Demo appointment saved!");
+refresh();
+}
+
+function renderAppointments(){
+const list=get('ohc_appointments');
+document.getElementById('appointmentList').innerHTML=list.length?list.map(a=>`
+<div class="card"><strong>${a.doctor}</strong><p>${a.speciality}<br>${a.date} · ${a.time}</p><small>${a.status}</small><br><button class="secondary" onclick="cancelBooking(${a.id})">Cancel</button></div>`).join(''):'<div class="empty">No appointments yet.</div>';
+}
+function cancelBooking(id){
+save('ohc_appointments',get('ohc_appointments').filter(a=>a.id!==id));
+refresh();
+}
+function addRecord(){
+const title=document.getElementById('recordTitle').value.trim();
+const date=document.getElementById('recordDate').value;
+if(!title||!date){alert("Enter title and date.");return;}
+const records=get('ohc_records');
+records.push({id:Date.now(),title,date});
+save('ohc_records',records);
+document.getElementById('recordTitle').value='';
+document.getElementById('recordDate').value='';
+refresh();
+}
+function renderRecords(){
+const records=get('ohc_records');
+document.getElementById('recordList').innerHTML=records.length?records.map(r=>`
+<div class="card"><strong>📄 ${r.title}</strong><p>${r.date}</p><button class="secondary" onclick="deleteRecord(${r.id})">Delete</button></div>`).join(''):'<div class="empty">No records added.</div>';
+}
+function deleteRecord(id){
+save('ohc_records',get('ohc_records').filter(r=>r.id!==id));
+refresh();
+}
+function saveProfile(){
+const profile={name:document.getElementById('profileName').value,email:document.getElementById('profileEmail').value,phone:document.getElementById('profilePhone').value};
+save('ohc_profile',profile);
+document.getElementById('profileMessage').innerHTML='<div class="card">Demo profile saved on this device.</div>';
+}
+function refresh(){
+document.getElementById('appointmentCount').textContent=get('ohc_appointments').length;
+document.getElementById('recordCount').textContent=get('ohc_records').length;
+renderDoctors();
+renderAppointments();
+renderRecords();
+const p=JSON.parse(localStorage.getItem('ohc_profile')||'{}');
+document.getElementById('profileName').value=p.name||'';
+document.getElementById('profileEmail').value=p.email||'';
+document.getElementById('profilePhone').value=p.phone||'';
+}
+refresh();
+</script>
+</body>
+</html>
+
